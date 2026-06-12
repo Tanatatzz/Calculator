@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SolarPro Simple - Solar System Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1a2a4a 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        
+        .card-gradient {
+            background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+        }
+        
+        .stat-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.6s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+        
+        .stat-card:hover::before {
+            left: 100%;
+        }
+        
+        .input-field {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .input-field:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(168, 85, 247, 0.5);
+            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+            outline: none;
+        }
+        
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+        
+        .section-header {
+            position: relative;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid rgba(168, 85, 247, 0.3);
+        }
+        
+        .section-header::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 40px;
+            height: 2px;
+            background: linear-gradient(90deg, #a855f7, #ec4899);
+        }
+        
+        .value-highlight {
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(168, 85, 247, 0.15);
+            color: #d8b4fe;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+        
+        .chart-container {
+            position: relative;
+            background: linear-gradient(135deg, rgba(168,85,247,0.08) 0%, rgba(236,72,153,0.08) 100%);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 24px;
+        }
+        
+        .glow {
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.2);
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .stagger {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        .stagger:nth-child(1) { animation-delay: 0.1s; }
+        .stagger:nth-child(2) { animation-delay: 0.2s; }
+        .stagger:nth-child(3) { animation-delay: 0.3s; }
+        .stagger:nth-child(4) { animation-delay: 0.4s; }
+        
+        label {
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 14px;
+            font-weight: 500;
+            display: block;
+        }
+        
+        .info-box {
+            background: rgba(168, 85, 247, 0.08);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 16px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 13px;
+        }
+        
+        .slider-container {
+            margin-top: 8px;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
+        }
+        
+        .ratio-display {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 8px;
+            font-size: 12px;
+        }
+        
+        .ratio-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .ratio-value {
+            color: #a855f7;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .ratio-label {
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 2px;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(168, 85, 247, 0.4);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(168, 85, 247, 0.6);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-5xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8 animate-fade-in">
+            <div class="flex items-center justify-center gap-3 mb-3">
+                <div class="text-4xl">☀️</div>
+                <h1 class="text-4xl md:text-5xl font-bold text-white">Solar Calculator</h1>
+            </div>
+            <p class="text-lg text-purple-300/80">ระบบโซลาร์เซลล์อัจฉริยะ</p>
+            <p class="text-sm text-purple-400/60 mt-2"></p>
+        </div>
+
+        <!-- Main Container -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Left: Input Section -->
+            <div class="lg:col-span-1 space-y-6">
+                
+                <!-- Monthly Bill Input -->
+                <div class="glass-effect card-gradient rounded-2xl p-6 stagger">
+                    <div class="section-header">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <span class="text-2xl">💡</span> ข้อมูลค่าไฟ
+                        </h2>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label for="monthlyBill">ค่าไฟต่อเดือน (บาท)</label>
+                            <div class="flex items-center gap-2 mt-3">
+                                <span class="text-purple-400 text-lg font-bold">฿</span>
+                                <input type="number" id="monthlyBill" value="3000" oninput="systemParamChanged()" 
+                                    class="input-field flex-1 px-4 py-3 rounded-lg text-lg font-semibold" placeholder="0">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="unitPrice">ค่าไฟต่อหน่วย (บาท/kWh)</label>
+                            <div class="flex items-center gap-2 mt-3">
+                                <span class="text-purple-400 text-lg font-bold">฿</span>
+                                <input type="number" id="unitPrice" value="5.0" step="0.1" oninput="systemParamChanged()" 
+                                    class="input-field flex-1 px-4 py-3 rounded-lg" placeholder="5.0">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="costPerKwp">ราคาติดตั้งโซลาร์ (บาท/kWp)</label>
+                            <div class="flex items-center gap-2 mt-3">
+                                <span class="text-purple-400 text-lg font-bold">฿</span>
+                                <input type="number" id="costPerKwp" value="25000" step="1000" oninput="systemParamChanged()" 
+                                    class="input-field flex-1 px-4 py-3 rounded-lg text-lg font-semibold" placeholder="25000">
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-4 border-t border-purple-500/20">
+                            <label class="flex items-center gap-3 cursor-pointer group">
+                                <input type="checkbox" id="enableSellBack" onchange="toggleSellBack(); systemParamChanged()" class="w-5 h-5 rounded border-purple-500 text-purple-500 focus:ring-purple-500 bg-slate-800 cursor-pointer">
+                                <span class="text-white font-medium group-hover:text-purple-300 transition text-sm">เข้าร่วมโครงการขายไฟคืน</span>
+                            </label>
+                            <div id="sellBackRateContainer" class="hidden mt-3">
+                                <label for="sellPrice" class="text-xs text-purple-300/80">อัตรารับซื้อคืน (บาท/kWh)</label>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <span class="text-purple-400 text-sm font-bold">฿</span>
+                                    <input type="number" id="sellPrice" value="2.20" step="0.1" oninput="systemParamChanged()" 
+                                        class="input-field flex-1 px-3 py-2 rounded-lg text-sm" placeholder="2.20">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="info-box">
+                            💡 "ราคาติดตั้งโซลาร์" คือราคารวมแผง อินเวอร์เตอร์ แบตเตอรี่(ถ้ามี) และอุปกรณ์ติดตั้งเบ็ดเสร็จแล้ว
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Type Selection & Components Size -->
+                <div class="glass-effect card-gradient rounded-2xl p-6 stagger">
+                    <div class="section-header">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <span class="text-2xl">🔋</span> ประเภทระบบ
+                        </h2>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <label class="flex items-center gap-3 p-3 rounded-lg cursor-pointer glass-effect hover:bg-opacity-20 transition" style="background: rgba(168, 85, 247, 0.1);">
+                            <input type="radio" name="systemType" value="dayonly" onchange="updateSystemType(); systemParamChanged()" class="w-4 h-4 cursor-pointer" checked="checked">
+                            <div>
+                                <div class="text-white font-semibold">☀️ ใช้งานตอนกลางวันเท่านั้น</div>
+                                <div class="text-xs text-purple-300/60">ผลิตไฟเพื่อใช้ตอนกลางวัน ไม่ต้องใช้แบตเตอรี่</div>
+                            </div>
+                        </label>
+
+                        <label class="flex items-center gap-3 p-3 rounded-lg cursor-pointer glass-effect hover:bg-opacity-20 transition">
+                            <input type="radio" name="systemType" value="24hours" onchange="updateSystemType(); systemParamChanged()" class="w-4 h-4 cursor-pointer">
+                            <div>
+                                <div class="text-white font-semibold">🌙 ใช้งาน 24 ชั่วโมง</div>
+                                <div class="text-xs text-purple-300/60">ต้องใช้แบตเตอรี่สำรองตอนกลางคืน</div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- เลือกขนาดแผงโซลาร์เซลล์ -->
+                    <div class="mt-5 pt-5 border-t border-purple-500/20">
+                        <label for="panelSizeSelect">ขนาดแผงโซลาร์ (kWp)</label>
+                        <div class="relative mt-3">
+                            <select id="panelSizeSelect" onchange="handlePanelSizeChange()" class="input-field w-full px-4 py-3 rounded-lg appearance-none cursor-pointer">
+                                <option value="auto" class="bg-slate-800 text-white">คำนวณอัตโนมัติ (Auto)</option>
+                                <option value="custom" class="bg-slate-800 text-white">กำหนดเอง (Custom)</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-purple-400">
+                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                            </div>
+                        </div>
+                        <div id="customPanelContainer" class="hidden mt-3 items-center gap-2">
+                            <input type="number" id="customPanelInput" value="5.0" step="0.1" min="0" oninput="systemParamChanged()" class="input-field flex-1 px-4 py-3 rounded-lg text-lg font-semibold text-center">
+                            <span class="text-purple-300 font-medium">kWp</span>
+                        </div>
+                        <p class="text-xs text-emerald-400/90 mt-2 font-medium" id="recommendedPanelText">💡 ระบบคำนวณให้: อัตโนมัติ</p>
+                    </div>
+
+                    <!-- เลือกขนาด Inverter -->
+                    <div class="mt-5 pt-5 border-t border-purple-500/20">
+                        <label for="inverterSize">ขนาด Inverter (Sungrow)</label>
+                        <div class="relative mt-3">
+                            <select id="inverterSize" onchange="systemParamChanged()" class="input-field w-full px-4 py-3 rounded-lg appearance-none cursor-pointer">
+                                <option value="auto" class="bg-slate-800 text-white">คำนวณอัตโนมัติ (Auto)</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-purple-400">
+                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                            </div>
+                        </div>
+                        <p class="text-xs text-emerald-400/90 mt-2 font-medium" id="recommendedInverterText">💡 ระบบคำนวณให้: อัตโนมัติ</p>
+                    </div>
+                </div>
+
+                <!-- Day/Night Usage Ratio -->
+                <div class="glass-effect card-gradient rounded-2xl p-6 stagger">
+                    <div class="section-header">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <span class="text-2xl">⚖️</span> สัดส่วนการใช้งาน
+                        </h2>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label for="usageProfile">รูปแบบการใช้พลังงาน</label>
+                            <div class="relative mt-3">
+                                <select id="usageProfile" onchange="handleProfileChange()" class="input-field w-full px-4 py-3 rounded-lg appearance-none cursor-pointer">
+                                    <option value="day" class="bg-slate-800 text-white">กลางวัน (Daytime peak) - ใช้ไฟวัน 70%</option>
+                                    <option value="night" class="bg-slate-800 text-white">กลางคืน (Nighttime peak) - ใช้ไฟคืน 70%</option>
+                                    <option value="dual" class="bg-slate-800 text-white" selected>2 ช่วง (Dual peaks) - วัน 50% / คืน 50%</option>
+                                    <option value="custom" class="bg-slate-800 text-white">กำหนดสัดส่วน วัน/คืน (Slider)</option>
+                                    <option value="hourly" class="bg-slate-800 text-white">กำหนดรายชั่วโมง (24 Hours)</option>
+                                </select>
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-purple-400">
+                                    <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="customRatioContainer" class="pt-3">
+                            <label class="text-xs text-purple-300/80 mb-2 block">ปรับสัดส่วน: วัน (6:00-18:00) vs คืน (18:00-6:00)</label>
+                            <div class="slider-container">
+                                <input type="range" id="dayNightRatio" min="0" max="100" value="50" oninput="handleSliderChange()">
+                            </div>
+                            <div class="ratio-display">
+                                <div class="ratio-item">
+                                    <div class="ratio-label">วัน</div>
+                                    <div class="ratio-value" id="dayPercent">50%</div>
+                                </div>
+                                <div class="ratio-item">
+                                    <div class="ratio-label">คืน</div>
+                                    <div class="ratio-value" id="nightPercent">50%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hourly Custom Container -->
+                        <div id="hourlyCustomContainer" class="hidden pt-4 border-t border-purple-500/20 mt-4">
+                            <div class="flex justify-between items-center mb-3">
+                                <label class="text-xs text-purple-300/80">ระบุน้ำหนักการใช้ไฟแต่ละชั่วโมง (0-10)</label>
+                                <button type="button" onclick="resetHourly()" class="text-[10px] bg-purple-500/20 hover:bg-purple-500/40 transition text-purple-200 px-2 py-1 rounded">รีเซ็ต</button>
+                            </div>
+                            <div class="grid grid-cols-4 sm:grid-cols-6 gap-2" id="hourlyGrid">
+                                <!-- Generated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Battery Configuration (Show only for 24-hour system) -->
+                <div id="batterySection" class="glass-effect card-gradient rounded-2xl p-6 stagger hidden">
+                    <div class="section-header">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <span class="text-2xl">🔋</span> แบตเตอรี่สำรอง (รายวัน)
+                        </h2>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <!-- โมดูลแบตเตอรี่ -->
+                        <div>
+                            <label>จำนวนโมดูลแบตเตอรี่ (ลูกละ 5 kWh)</label>
+                            <div class="flex items-center gap-2 mt-3">
+                                <button type="button" onclick="adjustBattery(-1)" class="w-12 h-12 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-xl flex items-center justify-center transition border border-white/10">-</button>
+                                <input type="number" id="batteryModules" value="2" min="1" max="4" oninput="systemParamChanged()" class="input-field flex-1 px-4 py-3 rounded-lg text-center text-lg font-semibold">
+                                <button type="button" onclick="adjustBattery(1)" class="w-12 h-12 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-xl flex items-center justify-center transition border border-white/10">+</button>
+                            </div>
+                            <p class="text-xs text-emerald-400/90 mt-2 font-medium" id="recommendedBatteryText">💡 แนะนำสำหรับคุณ: 2 ลูก (10 kWh) เพื่อใช้ไฟได้หมดพอดี</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right: Results & Chart -->
+            <div class="lg:col-span-2 space-y-6 flex flex-col">
+                
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-2 gap-4 stagger">
+                    <!-- Estimated Daily Usage -->
+                    <div class="stat-card glass-effect card-gradient rounded-2xl p-6 glow">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-2xl">📈</span>
+                            <span class="badge">ประมาณ</span>
+                        </div>
+                        <p class="text-purple-300/75 text-sm mb-2">ใช้ไฟรายวัน</p>
+                        <p class="text-3xl font-bold value-highlight mb-1" id="resDailyUsage">0</p>
+                        <p class="text-xs text-purple-400/60">kWh/วัน</p>
+                    </div>
+
+                    <!-- Panel Recommendation -->
+                    <div class="stat-card glass-effect card-gradient rounded-2xl p-6 glow">
+                        <div class="flex items-center justify-between mb-3">
+                            <img src="data:image/jpeg;base64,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" alt="[แผงโซลาร์เซลล์]" class="h-10 w-10 object-cover rounded-md drop-shadow-md" onerror="this.outerHTML='<span class=\'text-2xl\'>☀️</span>'">
+                            <span class="badge">ขนาด</span>
+                        </div>
+                        <p class="text-purple-300/75 text-sm mb-2">แผงโซลาร์</p>
+                        <p class="text-3xl font-bold value-highlight mb-1" id="resPanels">0.0</p>
+                        <p class="text-xs text-purple-400/60">kWp</p>
+                    </div>
+
+                    <!-- Inverter Recommendation -->
+                    <div class="stat-card glass-effect card-gradient rounded-2xl p-6 glow">
+                        <div class="flex items-center justify-between mb-3">
+                            <img id="inverterImage" src="https://official-oversears-file.sungrowpower.com/news-images/45f46daa-689b-4ba1-8a4b-e37bfd8d2d20.png" alt="" class="h-10 object-contain drop-shadow-md" onerror="this.outerHTML='<span class=\'text-2xl\'>⚡</span>'">
+                            <span class="badge">พิกัด</span>
+                        </div>
+                        <p class="text-purple-300/75 text-sm mb-2">Inverter (Sungrow)</p>
+                        <p class="text-3xl font-bold value-highlight mb-1" id="resInverter">0.0</p>
+                        <p class="text-xs text-purple-400/60">kW</p>
+                    </div>
+
+                    <!-- Battery Capacity (Show only for 24-hour system) -->
+                    <div id="batteryStatCard" class="stat-card glass-effect card-gradient rounded-2xl p-6 glow hidden">
+                        <div class="flex items-center justify-between mb-3">
+                            <img id="batteryImage" src="https://official-oversears-file.sungrowpower.com/news-images/47d7f524-5e0b-4514-8797-97fae4584d7c.png" alt="" class="h-10 object-contain drop-shadow-md" onerror="this.outerHTML='<span class=\'text-2xl\'>🔋</span>'">
+                            <span class="badge">สำรอง</span>
+                        </div>
+                        <p class="text-purple-300/75 text-sm mb-2">ความจุแบตเตอรี่</p>
+                        <p class="text-3xl font-bold value-highlight mb-1" id="resBatteryCapacity">0.0</p>
+                        <p class="text-xs text-purple-400/60">kWh</p>
+                    </div>
+
+                    <!-- Investment -->
+                    <div class="stat-card glass-effect card-gradient rounded-2xl p-6 glow">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-2xl">💰</span>
+                            <span class="badge">ลงทุน</span>
+                        </div>
+                        <p class="text-purple-300/75 text-sm mb-2">ราคารวมทั้งหมด</p>
+                        <p class="text-2xl font-bold value-highlight mb-1" id="resCost">0</p>
+                        <p class="text-xs text-purple-400/60" id="costBreakdown">(รวมแผง และอินเวอร์เตอร์)</p>
+                    </div>
+
+                    <!-- Monthly Savings -->
+                    <div class="stat-card glass-effect card-gradient rounded-2xl p-6 glow">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-2xl">💸</span>
+                            <span class="badge" id="savingBadgeLabel">ประหยัด</span>
+                        </div>
+                        <p class="text-purple-300/75 text-sm mb-2" id="savingTitleLabel">ประหยัดต่อเดือน</p>
+                        <p class="text-3xl font-bold value-highlight mb-1" id="resSavings">0</p>
+                        <p class="text-xs text-purple-400/60">บาท/เดือน</p>
+                        <p class="text-[10px] text-emerald-300/80 mt-1 min-h-[16px]" id="savingBreakdownText"></p>
+                        <p class="text-xs text-emerald-400/90 mt-2 pt-2 border-t border-emerald-500/20" id="resSolarYield">☀️ ผลิตได้: 0.0 หน่วย/วัน</p>
+                    </div>
+
+                    <!-- ROI -->
+                    <div class="stat-card glass-effect card-gradient rounded-2xl p-6 glow">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-2xl">📈</span>
+                            <span class="badge">คืนทุน</span>
+                        </div>
+                        <p class="text-purple-300/75 text-sm mb-2">ระยะเวลา</p>
+                        <p class="text-3xl font-bold value-highlight mb-1" id="resPayback">0.0</p>
+                        <p class="text-xs text-purple-400/60">ปี</p>
+                    </div>
+                </div>
+
+                <!-- Chart -->
+                <div class="chart-container flex-grow stagger relative">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-3 z-10 relative">
+                        <h3 class="text-white font-semibold flex items-center gap-2">
+                            <span class="text-lg">📊</span> การผลิตและการใช้พลังงาน
+                        </h3>
+                        
+                        <!-- Region / PSH Selector (Moved to Top Right of Chart) -->
+                        <div class="flex items-center gap-2 bg-slate-900/50 p-1.5 rounded-lg border border-purple-500/20">
+                            <span class="text-xs text-purple-300/80 hidden md:inline">PSH:</span>
+                            <select id="regionSelect" onchange="handleRegionChange()" class="bg-transparent text-white text-sm outline-none cursor-pointer appearance-none px-2 pr-4">
+                                <option value="4.3" class="bg-slate-800">เฉลี่ยทั่วประเทศ (4.3)</option>
+                                <option value="4.5" class="bg-slate-800">อีสาน (4.5)</option>
+                                <option value="4.3" class="bg-slate-800">กลาง/ตะวันออก (4.3)</option>
+                                <option value="4.2" class="bg-slate-800">เหนือ (4.2)</option>
+                                <option value="4.0" class="bg-slate-800">ใต้ (4.0)</option>
+                                <option value="custom" class="bg-slate-800">กำหนดเอง...</option>
+                            </select>
+                            <div id="customPshContainer" class="hidden items-center gap-1 border-l border-purple-500/30 pl-2">
+                                <input type="number" id="customPshInput" value="4.3" step="0.1" min="1" max="10" oninput="systemParamChanged()" class="w-14 px-1 py-0.5 rounded text-sm text-center bg-white/10 text-white border border-white/10 focus:border-purple-400 outline-none">
+                                <span class="text-xs text-purple-300">ชม.</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <canvas id="solarChart" style="max-height: 350px;"></canvas>
+                    <div class="flex flex-wrap justify-center items-center gap-3 text-xs md:text-sm mt-5" id="chartLegendContainer">
+                        <!-- Legend will be injected here via JS -->
+                    </div>
+                    
+                    <!-- PSH Reference -->
+                    <div id="pshReferenceText" class="text-xs text-purple-400/60 text-center mt-4 pt-4 border-t border-purple-500/20">
+                        * ข้อมูลการผลิตไฟฟ้าคำนวณโดยอ้างอิงค่าความเข้มแสงแดดเฉลี่ย (Peak Sun Hours - PSH) ที่ 4.3 ชั่วโมง/วัน
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const loadProfilesData = {
+            'day':   [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.3, 0.7, 1.0, 1.0, 1.0, 1.0, 0.9, 0.9, 1.0, 1.0, 1.0, 0.9, 0.4, 0.2, 0.2, 0.1, 0.1, 0.1],
+            'night': [0.5, 0.5, 0.4, 0.4, 0.3, 0.3, 0.3, 0.4, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.6, 0.8, 1.0, 1.0, 1.0, 0.9, 0.7, 0.6]
+        };
+
+        let chartInstance = null;
+        let datasetHiddenState = [false, false, false, false]; // เก็บสถานะซ่อนกราฟ [PV, Load, Battery, SOC]
+
+        function systemParamChanged() {
+            calculateSystem();
+        }
+
+        function toggleSellBack() {
+            const container = document.getElementById('sellBackRateContainer');
+            if (document.getElementById('enableSellBack').checked) {
+                container.classList.remove('hidden');
+            } else {
+                container.classList.add('hidden');
+            }
+        }
+
+        function handlePanelSizeChange() {
+            const select = document.getElementById('panelSizeSelect');
+            const customContainer = document.getElementById('customPanelContainer');
+            
+            if (select.value === 'custom') {
+                customContainer.classList.remove('hidden');
+                customContainer.classList.add('flex');
+            } else {
+                customContainer.classList.add('hidden');
+                customContainer.classList.remove('flex');
+            }
+            systemParamChanged();
+        }
+
+        function handleRegionChange() {
+            const select = document.getElementById('regionSelect');
+            const customContainer = document.getElementById('customPshContainer');
+            
+            if (select.value === 'custom') {
+                customContainer.classList.remove('hidden');
+                customContainer.classList.add('flex');
+            } else {
+                customContainer.classList.add('hidden');
+                customContainer.classList.remove('flex');
+            }
+            systemParamChanged();
+        }
+
+        function adjustBattery(delta) {
+            let el = document.getElementById('batteryModules');
+            let val = parseInt(el.value) || 1;
+            val += delta;
+            if(val < 1) val = 1;
+            if(val > 4) val = 4; // จำกัดสูงสุดที่ 4 ลูก
+            el.value = val;
+            systemParamChanged();
+        }
+
+        function toggleDataset(index) {
+            datasetHiddenState[index] = !datasetHiddenState[index];
+            if (chartInstance) {
+                chartInstance.data.datasets[index].hidden = datasetHiddenState[index];
+                chartInstance.update();
+            }
+            updateLegendUI();
+        }
+
+        function updateLegendUI() {
+            const systemTypeEl = document.querySelector('input[name="systemType"]:checked');
+            const systemType = systemTypeEl ? systemTypeEl.value : 'dayonly';
+            const legendContainer = document.getElementById('chartLegendContainer');
+            if(!legendContainer) return;
+            
+            let html = `
+                <div class="cursor-pointer transition-all duration-200 select-none flex items-center gap-1 ${datasetHiddenState[0] ? 'opacity-40' : 'hover:opacity-80'}" onclick="toggleDataset(0)">
+                    ☀️ <span style='color: #f59e0b; font-weight: 500; ${datasetHiddenState[0] ? 'text-decoration: line-through;' : ''}'>ผลิตไฟ (PV)</span>
+                </div>
+                <div class="text-white/20">|</div>
+                <div class="cursor-pointer transition-all duration-200 select-none flex items-center gap-1 ${datasetHiddenState[1] ? 'opacity-40' : 'hover:opacity-80'}" onclick="toggleDataset(1)">
+                    ⚡ <span style='color: #60a5fa; font-weight: 500; ${datasetHiddenState[1] ? 'text-decoration: line-through;' : ''}'>ใช้ไฟ (Load)</span>
+                </div>
+            `;
+
+            if (systemType === '24hours') {
+                html += `
+                    <div class="text-white/20">|</div>
+                    <div class="cursor-pointer transition-all duration-200 select-none flex items-center gap-1 ${datasetHiddenState[2] ? 'opacity-40' : 'hover:opacity-80'}" onclick="toggleDataset(2)">
+                        🔋 <span style='color: #a855f7; font-weight: 500; ${datasetHiddenState[2] ? 'text-decoration: line-through;' : ''}'>แบตเตอรี่</span>
+                    </div>
+                    <div class="text-white/20">|</div>
+                    <div class="cursor-pointer transition-all duration-200 select-none flex items-center gap-1 ${datasetHiddenState[3] ? 'opacity-40' : 'hover:opacity-80'}" onclick="toggleDataset(3)">
+                        🟢 <span style='color: #2dd4bf; font-weight: 500; ${datasetHiddenState[3] ? 'text-decoration: line-through;' : ''}'>% SOC</span>
+                    </div>
+                `;
+            }
+            
+            legendContainer.innerHTML = html;
+        }
+
+        function updateSystemType() {
+            const systemTypeEl = document.querySelector('input[name="systemType"]:checked');
+            const systemType = systemTypeEl ? systemTypeEl.value : 'dayonly';
+            const batterySection = document.getElementById('batterySection');
+            const batteryStatCard = document.getElementById('batteryStatCard');
+            const allRadios = document.querySelectorAll('input[name="systemType"]');
+            
+            // Update styling for selected radio
+            allRadios.forEach(radio => {
+                if(radio.checked) {
+                    radio.closest('label').style.background = 'rgba(168, 85, 247, 0.1)';
+                } else {
+                    radio.closest('label').style.background = '';
+                }
+            });
+            
+            if(systemType === '24hours') {
+                if(batterySection) batterySection.classList.remove('hidden');
+                if(batteryStatCard) batteryStatCard.classList.remove('hidden');
+            } else {
+                if(batterySection) batterySection.classList.add('hidden');
+                if(batteryStatCard) batteryStatCard.classList.add('hidden');
+                // คืนค่ากลับมาแสดงทุกเส้นเวลาเปลี่ยนเป็นโหมดกลางวัน
+                datasetHiddenState[2] = false;
+                datasetHiddenState[3] = false;
+            }
+            
+            updateInverterOptions();
+            updateLegendUI();
+        }
+
+        function updateInverterOptions() {
+            const systemTypeEl = document.querySelector('input[name="systemType"]:checked');
+            const systemType = systemTypeEl ? systemTypeEl.value : 'dayonly';
+            const inverterSelect = document.getElementById('inverterSize');
+            if(!inverterSelect) return;
+
+            const currentValue = inverterSelect.value;
+            
+            let standardSizes = systemType === 'dayonly' ? [3, 5, 10, 15, 20] : [5, 10, 25];
+            
+            let html = `<option value="auto" class="bg-slate-800 text-white">คำนวณอัตโนมัติ (Auto)</option>`;
+            standardSizes.forEach(size => {
+                html += `<option value="${size}" class="bg-slate-800 text-white">${size} kW</option>`;
+            });
+            
+            inverterSelect.innerHTML = html;
+            
+            // Retain selection if valid
+            if (currentValue !== 'auto' && standardSizes.includes(parseFloat(currentValue))) {
+                inverterSelect.value = currentValue;
+            } else {
+                inverterSelect.value = 'auto';
+            }
+        }
+
+        function handleProfileChange() {
+            const profile = document.getElementById('usageProfile').value;
+            const sliderContainer = document.getElementById('customRatioContainer');
+            const hourlyContainer = document.getElementById('hourlyCustomContainer');
+            const slider = document.getElementById('dayNightRatio');
+            
+            if (profile === 'hourly') {
+                sliderContainer.classList.add('hidden');
+                hourlyContainer.classList.remove('hidden');
+            } else {
+                hourlyContainer.classList.add('hidden');
+                sliderContainer.classList.remove('hidden');
+                
+                if (profile === 'day') {
+                    slider.value = 70;
+                } else if (profile === 'night') {
+                    slider.value = 30;
+                } else if (profile === 'dual') {
+                    slider.value = 50;
+                }
+                updateRatioDisplay();
+            }
+            systemParamChanged();
+        }
+
+        function handleSliderChange() {
+            document.getElementById('usageProfile').value = 'custom';
+            updateRatioDisplay();
+            systemParamChanged();
+        }
+
+        function updateRatioDisplay() {
+            const ratio = parseInt(document.getElementById('dayNightRatio').value);
+            document.getElementById('dayPercent').innerText = ratio + '%';
+            document.getElementById('nightPercent').innerText = (100 - ratio) + '%';
+        }
+
+        function resetHourly() {
+            for(let h=0; h<24; h++) {
+                const el = document.getElementById(`h_${h}`);
+                if(el) el.value = "1";
+            }
+            systemParamChanged();
+        }
+
+        function generateHourlyGrid() {
+            const grid = document.getElementById('hourlyGrid');
+            if(!grid) return;
+            let html = '';
+            for(let h = 0; h < 24; h++) {
+                const hourLabel = String(h).padStart(2, '0') + ":00";
+                html += `
+                    <div class="bg-black/20 p-1.5 rounded border border-white/10 flex flex-col items-center">
+                        <span class="text-[10px] text-white/50 mb-1">${hourLabel}</span>
+                        <input type="number" id="h_${h}" value="1" min="0" max="10" step="0.5" oninput="systemParamChanged()" class="w-full bg-transparent text-white text-center text-sm font-medium outline-none border-b border-purple-500/30 focus:border-purple-400 py-0.5">
+                    </div>
+                `;
+            }
+            grid.innerHTML = html;
+        }
+
+        function calculateSystem() {
+            try {
+                // Safely get inputs
+                const billEl = document.getElementById('monthlyBill');
+                const bill = billEl ? parseFloat(billEl.value) || 0 : 0;
+                
+                const unitPriceEl = document.getElementById('unitPrice');
+                const unitPrice = unitPriceEl ? parseFloat(unitPriceEl.value) || 5.0 : 5.0;
+                
+                const costPerKwpEl = document.getElementById('costPerKwp');
+                const costPerKwp = costPerKwpEl ? parseFloat(costPerKwpEl.value) || 25000 : 25000;
+                
+                const isSellEnabled = document.getElementById('enableSellBack') ? document.getElementById('enableSellBack').checked : false;
+                const sellPrice = parseFloat(document.getElementById('sellPrice')?.value) || 2.20;
+                
+                const dayNightRatioEl = document.getElementById('dayNightRatio');
+                const dayNightRatio = dayNightRatioEl ? parseInt(dayNightRatioEl.value) / 100 : 0.5;
+                
+                const systemTypeEl = document.querySelector('input[name="systemType"]:checked');
+                const systemType = systemTypeEl ? systemTypeEl.value : 'dayonly';
+                const usageProfile = document.getElementById('usageProfile').value;
+
+                // Calculate daily usage in kWh
+                const dailyUsageKwh = (bill / unitPrice) / 30;
+                document.getElementById('resDailyUsage').innerText = dailyUsageKwh.toFixed(1);
+
+                // Build load profile based on selected method
+                const loadProfile = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+                let nightUsage = 0;
+
+                if (usageProfile === 'hourly') {
+                    let totalWeight = 0;
+                    const weights = [];
+                    for(let h=0; h<24; h++) {
+                        let val = parseFloat(document.getElementById(`h_${h}`)?.value) || 0;
+                        weights.push(val);
+                        totalWeight += val;
+                    }
+                    if (totalWeight === 0) {
+                        weights.fill(1);
+                        totalWeight = 24;
+                    }
+                    for(let h=0; h<24; h++) {
+                        loadProfile[h] = (weights[h] / totalWeight) * dailyUsageKwh;
+                        // Calculate night usage for battery sizing (18:00 - 05:00)
+                        if (h >= 18 || h <= 5) {
+                            nightUsage += loadProfile[h];
+                        }
+                    }
+                } else {
+                    let dayTotal = 0, nightTotal = 0;
+                    for(let h = 0; h < 24; h++) {
+                        dayTotal += loadProfilesData.day[h];
+                        nightTotal += loadProfilesData.night[h];
+                    }
+
+                    // Distribute daily usage according to day/night pattern
+                    const dayUsage = dailyUsageKwh * dayNightRatio;
+                    nightUsage = dailyUsageKwh * (1 - dayNightRatio);
+
+                    for(let h = 0; h < 24; h++) {
+                        const dayPart = (loadProfilesData.day[h] / dayTotal) * dayUsage;
+                        const nightPart = (loadProfilesData.night[h] / nightTotal) * nightUsage;
+                        loadProfile[h] = dayPart + nightPart;
+                    }
+                }
+
+                // คำนวณค่าคงที่ของกราฟระฆังคว่ำสำหรับการผลิตโซลาร์เซลล์
+                const meanHour = 12.5;
+                const stdDev = 2.3;
+                let sumCurve = 0;
+                for(let h = 6; h <= 18; h++) {
+                    sumCurve += Math.exp(-Math.pow(h - meanHour, 2) / (2 * Math.pow(stdDev, 2)));
+                }
+
+                // อ่านค่าขนาดแบตเตอรี่ที่ผู้ใช้เลือกไว้เพื่อนำมาเป็นฐานคำนวณแผง
+                let selectedModules = parseInt(document.getElementById('batteryModules').value) || 1;
+                let currentBatteryCapacity = selectedModules * 5;
+
+                // อ่านค่า PSH
+                let PSH = 4.3;
+                const regionVal = document.getElementById('regionSelect').value;
+                if (regionVal === 'custom') {
+                    PSH = parseFloat(document.getElementById('customPshInput').value) || 4.3;
+                } else {
+                    PSH = parseFloat(regionVal) || 4.3;
+                }
+
+                // 1. ความต้องการแผงเบื้องต้น (Ideal Panels Base)
+                let baseIdealPanels = 0;
+                if (systemType === '24hours') {
+                    let requiredEnergy = Math.max(dailyUsageKwh, dailyUsageKwh - nightUsage + (currentBatteryCapacity * 0.95));
+                    baseIdealPanels = (requiredEnergy / PSH); 
+                } else {
+                    if (isSellEnabled) {
+                        // หากมีการขายไฟคืน ให้ขยายแผงเพื่อครอบคลุมการใช้ไฟรวมทั้งวัน (เน้นชดเชยค่าไฟ)
+                        baseIdealPanels = dailyUsageKwh / PSH;
+                    } else {
+                        // ไม่ขายไฟคืน: คำนวณแบบ Zero Export หาจุดพีคกลางวัน
+                        let maxDayLoad = 0;
+                        for(let h = 6; h <= 18; h++) {
+                            if(loadProfile[h] > maxDayLoad) maxDayLoad = loadProfile[h];
+                        }
+                        baseIdealPanels = (maxDayLoad * sumCurve) / PSH;
+                    }
+                }
+                if (baseIdealPanels < 1.5) baseIdealPanels = 1.5;
+
+                // อ่านการตั้งค่าจากผู้ใช้สำหรับขนาดแผง
+                let isCustomPanel = document.getElementById('panelSizeSelect').value === 'custom';
+                let rawPanelInput = parseFloat(document.getElementById('customPanelInput').value) || 0;
+                let workingPanels = isCustomPanel ? rawPanelInput : baseIdealPanels;
+
+                // 2. เลือกขนาด Inverter จากขนาด Load และขนาดแผง
+                const maxTotalLoad = Math.max(...loadProfile);
+                let minInverterForLoad = maxTotalLoad * 1.15; // เผื่อโหลด 15%
+                
+                let oversizeFactor = systemType === '24hours' ? 1.5 : 1.3;
+                let minInverterForPanels = workingPanels / oversizeFactor;
+
+                let targetInverter = Math.max(minInverterForLoad, minInverterForPanels);
+
+                let standardSizes = systemType === 'dayonly' ? [3, 5, 10, 15, 20] : [5, 10, 25];
+                
+                let autoInverter = standardSizes.find(size => size >= targetInverter);
+                if(!autoInverter) autoInverter = standardSizes[standardSizes.length - 1];
+
+                // แนะนำค่าอัตโนมัติให้ผู้ใช้เห็น (สำหรับ Inverter)
+                document.getElementById('recommendedInverterText').innerText = `💡 ระบบคำนวณให้: ${autoInverter} kW`;
+
+                let selectedInverterVal = document.getElementById('inverterSize').value;
+                let recommendedInverter = selectedInverterVal === 'auto' ? autoInverter : parseFloat(selectedInverterVal);
+
+                // 3. ปรับขนาดแผงโซลาร์เซลล์ขั้นสุดท้าย
+                let recommendedPanels = workingPanels;
+                let autoRecommText = baseIdealPanels;
+
+                if (!isCustomPanel) {
+                    // จำกัดไม่ให้แผงเกินลิมิตอินเวอร์เตอร์
+                    if (recommendedPanels > recommendedInverter * oversizeFactor) {
+                        recommendedPanels = recommendedInverter * oversizeFactor;
+                    }
+                    // ปัดเศษตามหลักการของระบบ
+                    if (systemType === '24hours') {
+                        recommendedPanels = Math.ceil(recommendedPanels * 10) / 10;
+                    } else {
+                        recommendedPanels = Math.floor(recommendedPanels * 10) / 10;
+                    }
+                    autoRecommText = recommendedPanels;
+                } else {
+                    // หากผู้ใช้กำหนดเอง ให้ประเมินค่า autoRecommText เพื่อแสดงบอกคำแนะนำเท่านั้น
+                    if (autoRecommText > recommendedInverter * oversizeFactor) {
+                        autoRecommText = recommendedInverter * oversizeFactor;
+                    }
+                    if (systemType === '24hours') {
+                        autoRecommText = Math.ceil(autoRecommText * 10) / 10;
+                    } else {
+                        autoRecommText = Math.floor(autoRecommText * 10) / 10;
+                    }
+                }
+                
+                // อัปเดตข้อความแนะนำแผง (กรณีที่ผู้ใช้เลือก custom จะได้รู้ว่าตัวเลขจริงๆ ควรเป็นเท่าไหร่)
+                document.getElementById('recommendedPanelText').innerText = `💡 ระบบคำนวณให้: ${autoRecommText.toFixed(1)} kWp`;
+
+                // Solar profile
+                let solarProfile = Array(24).fill(0);
+                const peakSolar = (recommendedPanels * PSH) / sumCurve;
+
+                for(let h = 0; h < 24; h++) {
+                    if(h >= 6 && h <= 18) {
+                        let power = peakSolar * Math.exp(-Math.pow(h - meanHour, 2) / (2 * Math.pow(stdDev, 2)));
+                        solarProfile[h] = parseFloat(power.toFixed(2));
+                    }
+                }
+
+                // Calculate battery capacity for daily usage
+                let batteryCapacity = 0;
+                let batterySOC = Array(24).fill(0);
+                let batteryPower = Array(24).fill(0);
+                let dailyExportKwh = 0;
+
+                if(systemType === '24hours') {
+                    let rawBatteryCapacity = nightUsage / 0.95;
+                    let recommendedModules = Math.floor(rawBatteryCapacity / 5);
+                    if (recommendedModules < 1) recommendedModules = 1;
+                    
+                    document.getElementById('recommendedBatteryText').innerText = `💡 แนะนำสำหรับคุณ: ${recommendedModules} ลูก (${recommendedModules * 5} kWh) เพื่อให้แบตใช้หมดพอดี`;
+                    
+                    batteryCapacity = currentBatteryCapacity;
+
+                    const minBat = batteryCapacity * 0.05; 
+                    let currentBat = minBat; 
+                    
+                    for (let day = 0; day < 2; day++) {
+                        for (let h = 0; h < 24; h++) {
+                            let load = loadProfile[h];
+                            let solar = solarProfile[h];
+                            
+                            if (solar > load) {
+                                let excess = solar - load;
+                                let chargeAmount = Math.min(batteryCapacity - currentBat, excess);
+                                currentBat += chargeAmount;
+                                if (day === 1) {
+                                    batteryPower[h] = parseFloat((-chargeAmount).toFixed(2));
+                                    dailyExportKwh += (excess - chargeAmount); // เก็บยอดไฟล้นหลังชาร์จแบต
+                                }
+                            } else {
+                                let deficit = load - solar;
+                                let availableToDischarge = Math.max(0, currentBat - minBat);
+                                let dischargeAmount = Math.min(availableToDischarge, deficit);
+                                
+                                currentBat -= dischargeAmount;
+                                if (day === 1) batteryPower[h] = parseFloat(dischargeAmount.toFixed(2));
+                            }
+                            if (day === 1) batterySOC[h] = parseFloat(((currentBat / batteryCapacity) * 100).toFixed(1));
+                        }
+                    }
+                }
+
+                // 4. Calculate costs & investments
+                let totalInvestment = recommendedPanels * costPerKwp; 
+
+                // Calculate savings
+                let dailySavingsKwh = 0;
+                if (systemType === '24hours') {
+                    for(let h = 0; h < 24; h++) {
+                        let solarDirect = Math.min(loadProfile[h], solarProfile[h]);
+                        let discharge = batteryPower[h] > 0 ? batteryPower[h] : 0;
+                        dailySavingsKwh += solarDirect + discharge;
+                    }
+                } else {
+                    for(let h = 0; h < 24; h++) {
+                        let solarDirect = Math.min(loadProfile[h], solarProfile[h]);
+                        dailySavingsKwh += solarDirect;
+                        if (solarProfile[h] > loadProfile[h]) {
+                            dailyExportKwh += (solarProfile[h] - loadProfile[h]); // เก็บยอดไฟล้น (ขายคืน)
+                        }
+                    }
+                }
+                
+                let monthlyBillSavings = dailySavingsKwh * 30 * unitPrice;
+                if(monthlyBillSavings > bill) monthlyBillSavings = bill;
+                
+                let monthlySellRevenue = 0;
+                if (isSellEnabled) {
+                    monthlySellRevenue = dailyExportKwh * 30 * sellPrice;
+                }
+                
+                let totalMonthlyBenefit = monthlyBillSavings + monthlySellRevenue;
+                let yearlySavings = totalMonthlyBenefit * 12;
+                let paybackYears = yearlySavings > 0 ? (totalInvestment / yearlySavings).toFixed(1) : 0;
+                let dailySolarYield = recommendedPanels * PSH;
+
+                // Update Inverter Image based on System Type and Size
+                let inverterImgUrl = "";
+                if (systemType === 'dayonly') {
+                    if (recommendedInverter <= 5) {
+                        inverterImgUrl = "https://official-oversears-file.sungrowpower.com/news-images/45f46daa-689b-4ba1-8a4b-e37bfd8d2d20.png";
+                    } else {
+                        inverterImgUrl = "https://official-oversears-file.sungrowpower.com/news-images/7a77236d-7d77-49f6-8296-7550607c459e.png";
+                    }
+                } else {
+                    if (recommendedInverter <= 5) {
+                        inverterImgUrl = "https://official-oversears-file.sungrowpower.com/news-images/29b9891d-3547-4509-8782-37d95b923a0c.png";
+                    } else {
+                        inverterImgUrl = "https://official-oversears-file.sungrowpower.com/news-images/66ccc2a8-e9c5-49e2-817b-52c1218d0cfc.png";
+                    }
+                }
+                const invImgEl = document.getElementById('inverterImage');
+                if(invImgEl) invImgEl.src = inverterImgUrl;
+
+                // Update Battery Image based on Inverter Size
+                if (systemType === '24hours') {
+                    let batteryImgUrl = "";
+                    if (recommendedInverter <= 5) {
+                        batteryImgUrl = "https://official-oversears-file.sungrowpower.com/news-images/47d7f524-5e0b-4514-8797-97fae4584d7c.png";
+                    } else {
+                        batteryImgUrl = "https://official-oversears-file.sungrowpower.com/news-images/28e96835-8361-42f1-9a2a-2a33d95819cc.png";
+                    }
+                    const batImgEl = document.getElementById('batteryImage');
+                    if(batImgEl) batImgEl.src = batteryImgUrl;
+                }
+
+                // Update UI safely
+                document.getElementById('resPanels').innerText = recommendedPanels.toFixed(1);
+                document.getElementById('resInverter').innerText = recommendedInverter;
+                
+                if(systemType === '24hours') {
+                    document.getElementById('resBatteryCapacity').innerText = batteryCapacity;
+                    document.getElementById('costBreakdown').innerText = `(รวมแผง อินเวอร์เตอร์ และแบตเตอรี่)`;
+                } else {
+                    document.getElementById('costBreakdown').innerText = `(รวมแผง และอินเวอร์เตอร์)`;
+                }
+
+                document.getElementById('resCost').innerText = Math.round(totalInvestment).toLocaleString();
+                document.getElementById('resSavings').innerText = Math.round(totalMonthlyBenefit).toLocaleString();
+                document.getElementById('resSolarYield').innerText = `☀️ ผลิตได้: ${dailySolarYield.toFixed(1)} หน่วย/วัน`;
+                document.getElementById('resPayback').innerText = paybackYears > 0 ? paybackYears : "-";
+                document.getElementById('pshReferenceText').innerText = `* ข้อมูลการผลิตไฟฟ้าคำนวณโดยอ้างอิงค่าความเข้มแสงแดดเฉลี่ย (Peak Sun Hours - PSH) ของพื้นที่ติดตั้งที่ ${PSH.toFixed(1)} ชั่วโมง/วัน`;
+
+                const savingBreakdownEl = document.getElementById('savingBreakdownText');
+                const savingBadgeEl = document.getElementById('savingBadgeLabel');
+                const savingTitleEl = document.getElementById('savingTitleLabel');
+                
+                if (isSellEnabled && monthlySellRevenue > 0) {
+                    savingBreakdownEl.innerText = `(ลดค่าไฟ ฿${Math.round(monthlyBillSavings).toLocaleString()} + ขาย ฿${Math.round(monthlySellRevenue).toLocaleString()})`;
+                    savingBadgeEl.innerText = 'ประหยัด+รายได้';
+                    savingTitleEl.innerText = 'ผลประโยชน์ต่อเดือน';
+                } else {
+                    savingBreakdownEl.innerText = "";
+                    savingBadgeEl.innerText = 'ประหยัด';
+                    savingTitleEl.innerText = 'ประหยัดต่อเดือน';
+                }
+
+                renderChart(loadProfile, solarProfile, batteryPower, batterySOC, systemType);
+            } catch (error) {
+                console.error("Calculate Error: ", error);
+            }
+        }
+
+        function renderChart(loadData, solarData, batteryPower, batterySOC, systemType) {
+            // ป้องกัน Error หาก Chart.js โหลดช้าใน GAS
+            if (typeof Chart === 'undefined') {
+                setTimeout(() => renderChart(loadData, solarData, batteryPower, batterySOC, systemType), 500);
+                return;
+            }
+
+            const ctx = document.getElementById('solarChart').getContext('2d');
+            const labels = Array.from({length: 24}, (_, i) => `${String(i).padStart(2, '0')}:00`);
+            
+            if(chartInstance) chartInstance.destroy();
+
+            let datasets = [
+                {
+                    type: 'line',
+                    label: 'ผลิตไฟโซลาร์ (PV)',
+                    data: solarData,
+                    hidden: datasetHiddenState[0],
+                    borderColor: '#f59e0b',
+                    backgroundColor: 'rgba(245, 158, 11, 0.35)',
+                    borderWidth: 2,
+                    fill: 'origin',
+                    tension: 0.4,
+                    pointRadius: 0,
+                    yAxisID: 'y'
+                },
+                {
+                    type: 'line',
+                    label: 'ใช้ไฟฟ้า (Load)',
+                    data: loadData,
+                    hidden: datasetHiddenState[1],
+                    borderColor: '#60a5fa',
+                    backgroundColor: 'rgba(96, 165, 250, 0.35)',
+                    borderWidth: 2,
+                    fill: 'origin',
+                    tension: 0.4,
+                    pointRadius: 0,
+                    yAxisID: 'y'
+                }
+            ];
+
+            if (systemType === '24hours') {
+                datasets.push({
+                    type: 'line',
+                    label: 'พลังงานแบตเตอรี่',
+                    data: batteryPower,
+                    hidden: datasetHiddenState[2],
+                    borderColor: '#a855f7',
+                    backgroundColor: 'rgba(168, 85, 247, 0.4)',
+                    borderWidth: 2,
+                    fill: 'origin',
+                    tension: 0.4,
+                    pointRadius: 0,
+                    yAxisID: 'y'
+                });
+                datasets.push({
+                    type: 'line',
+                    label: 'Battery SOC',
+                    data: batterySOC,
+                    hidden: datasetHiddenState[3],
+                    borderColor: '#2dd4bf',
+                    borderWidth: 3,
+                    fill: false,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    yAxisID: 'y1'
+                });
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            display: false 
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            titleColor: '#fff',
+                            bodyColor: '#e2e8f0',
+                            borderColor: 'rgba(168, 85, 247, 0.3)',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) label += ': ';
+                                    
+                                    if (context.parsed.y !== null) {
+                                        let formattedValue = context.parsed.y.toFixed(2);
+                                        if (context.dataset.yAxisID === 'y1') {
+                                            label += formattedValue + ' %';
+                                        } else {
+                                            label += formattedValue + ' kW';
+                                        }
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: { display: true, text: 'กำลังไฟฟ้า (kW)', color: 'rgba(255, 255, 255, 0.6)' },
+                            ticks: { color: 'rgba(255, 255, 255, 0.6)' },
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: systemType === '24hours',
+                            position: 'right',
+                            min: 0,
+                            max: 100,
+                            title: { display: true, text: 'Battery SOC (%)', color: '#2dd4bf' },
+                            ticks: { color: '#2dd4bf', stepSize: 20 },
+                            grid: { display: false }
+                        },
+                        x: {
+                            ticks: { color: 'rgba(255, 255, 255, 0.6)', maxTicksLimit: 12 },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize App Function
+        let isInitialized = false;
+        function initApp() {
+            if (isInitialized) return; 
+            
+            try {
+                // ตรวจสอบว่า DOM พร้อมทำงานแล้วจริงๆ
+                if (!document.getElementById('monthlyBill')) return;
+
+                // หากเปิดใน GAS แล้วปุ่ม Radio ตัวเลือกแรกหลุดการทำงาน ให้บังคับติ๊กใหม่
+                if (!document.querySelector('input[name="systemType"]:checked')) {
+                    const dayonlyRadio = document.querySelector('input[name="systemType"][value="dayonly"]');
+                    if (dayonlyRadio) dayonlyRadio.checked = true;
+                }
+
+                generateHourlyGrid();
+
+                document.getElementById('usageProfile').value = 'dual';
+                document.getElementById('dayNightRatio').value = 50;
+                updateRatioDisplay();
+                updateSystemType();
+                systemParamChanged();
+                
+                isInitialized = true;
+            } catch (error) {
+                console.error("Initialization error:", error);
+            }
+        }
+
+        // วิธีเรียกใช้งานที่ครอบคลุมการทำงานบน Google Apps Script
+        initApp(); // เรียกทันทีถ้าได้
+        document.addEventListener('DOMContentLoaded', initApp);
+        window.addEventListener('load', initApp);
+        
+        // เผื่อกรณี Event ด้านบนไม่ทำงานบน Iframe ของ GAS ให้ใช้ setTimeout ช่วยเรียกหลังจากผ่านไปช่วงเวลาหนึ่ง
+        setTimeout(initApp, 500);
+        setTimeout(initApp, 1500);
+        setTimeout(initApp, 3000); // รองรับเครื่องที่เปิดหน้าเว็บช้ามาก
+    </script>
+</body>
+</html>
